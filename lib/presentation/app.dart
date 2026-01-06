@@ -4,9 +4,8 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'pages/home_page.dart';
+import 'pages/permission_wrapper.dart';
 
 /// Root application widget.
 class App extends StatelessWidget {
@@ -92,7 +91,7 @@ class App extends StatelessWidget {
         ),
       ),
       themeMode: ThemeMode.system,
-      home: const HomePage(),
+      home: const PermissionWrapper(),
     );
   }
 }

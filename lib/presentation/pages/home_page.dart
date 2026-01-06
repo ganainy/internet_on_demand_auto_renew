@@ -48,10 +48,6 @@ class HomePage extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Master Switch
-              _buildMasterSwitch(context, renewalState, renewalNotifier),
-              const SizedBox(height: 16),
-
               // Speed Indicator
               SpeedIndicator(
                 measurement: renewalState.currentSpeed,
@@ -100,9 +96,8 @@ class HomePage extends ConsumerWidget {
                     'Automatically renew when speed drops below threshold',
                 icon: Icons.speed,
                 isEnabled: renewalState.settings.isSpeedBasedEnabled,
-                onChanged: renewalState.settings.isAppEnabled
-                    ? (value) => renewalNotifier.toggleSpeedBasedEnabled(value)
-                    : null,
+                onChanged: (value) =>
+                    renewalNotifier.toggleSpeedBasedEnabled(value),
                 activeColor: Colors.blue,
               ),
               const SizedBox(height: 12),
@@ -111,9 +106,8 @@ class HomePage extends ConsumerWidget {
                 description: 'Automatically reply to O2 renewal messages',
                 icon: Icons.sms,
                 isEnabled: renewalState.settings.isSmsBasedEnabled,
-                onChanged: renewalState.settings.isAppEnabled
-                    ? (value) => renewalNotifier.toggleSmsBasedEnabled(value)
-                    : null,
+                onChanged: (value) =>
+                    renewalNotifier.toggleSmsBasedEnabled(value),
                 activeColor: Colors.green,
               ),
               const SizedBox(height: 24),
@@ -148,70 +142,6 @@ class HomePage extends ConsumerWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMasterSwitch(
-    BuildContext context,
-    RenewalState state,
-    RenewalNotifier notifier,
-  ) {
-    final theme = Theme.of(context);
-    final isEnabled = state.settings.isAppEnabled;
-
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      color: isEnabled
-          ? theme.colorScheme.primaryContainer
-          : theme.colorScheme.surfaceContainerHighest,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          children: [
-            Icon(
-              isEnabled ? Icons.power_settings_new : Icons.power_off,
-              size: 32,
-              color: isEnabled
-                  ? theme.colorScheme.onPrimaryContainer
-                  : theme.colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isEnabled ? 'Auto Renewal Active' : 'Auto Renewal Disabled',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: isEnabled
-                          ? theme.colorScheme.onPrimaryContainer
-                          : theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  Text(
-                    isEnabled
-                        ? 'Monitoring speed and SMS'
-                        : 'Tap to enable auto renewal',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: isEnabled
-                          ? theme.colorScheme.onPrimaryContainer.withOpacity(
-                              0.7,
-                            )
-                          : theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Switch(
-              value: isEnabled,
-              onChanged: (value) => notifier.toggleAppEnabled(value),
-            ),
-          ],
         ),
       ),
     );

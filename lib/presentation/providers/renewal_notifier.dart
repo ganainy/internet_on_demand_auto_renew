@@ -103,7 +103,7 @@ class RenewalNotifier extends StateNotifier<RenewalState> {
     _smsSubscription = _smsService.incomingSmsStream.listen(_onIncomingSms);
 
     // Start speed monitoring if enabled
-    if (settings.isAppEnabled && settings.isSpeedBasedEnabled) {
+    if (settings.isSpeedBasedEnabled) {
       await _speedService.startPeriodicChecking(settings.checkInterval);
     }
   }
@@ -111,9 +111,8 @@ class RenewalNotifier extends StateNotifier<RenewalState> {
   void _onSpeedMeasurement(SpeedMeasurement measurement) async {
     state = state.copyWith(currentSpeed: measurement);
 
-    // Check if we should trigger renewal
-    if (state.settings.isAppEnabled &&
-        state.settings.isSpeedBasedEnabled &&
+    // Check if we should trigger renewal (only if speed-based is enabled)
+    if (state.settings.isSpeedBasedEnabled &&
         measurement.isSuccessful &&
         measurement.isBelowThreshold(state.settings.speedThresholdMbps)) {
       final event = await _checkAndRenewUseCase.execute(
@@ -125,10 +124,8 @@ class RenewalNotifier extends StateNotifier<RenewalState> {
   }
 
   void _onIncomingSms(IncomingSms sms) async {
-    // Check if this SMS should trigger renewal
-    if (state.settings.isAppEnabled &&
-        state.settings.isSmsBasedEnabled &&
-        sms.shouldTriggerRenewal) {
+    // Check if this SMS should trigger renewal (only if SMS-based is enabled)
+    if (state.settings.isSmsBasedEnabled && sms.shouldTriggerRenewal) {
       final event = await _checkAndRenewUseCase.execute(
         trigger: RenewalTrigger.smsBased,
       );
@@ -137,7 +134,7 @@ class RenewalNotifier extends StateNotifier<RenewalState> {
   }
 
   void _updateSpeedMonitoring(AppSettings settings) async {
-    if (settings.isAppEnabled && settings.isSpeedBasedEnabled) {
+    if (settings.isSpeedBasedEnabled) {
       await _speedService.startPeriodicChecking(settings.checkInterval);
     } else {
       await _speedService.stopPeriodicChecking();

@@ -46,17 +46,6 @@ class CheckAndRenewUseCase {
     final settings = await _settingsRepository.getSettings();
     final eventId = _uuid.v4();
 
-    // Check if app is enabled
-    if (!settings.isAppEnabled) {
-      final event = RenewalEvent.info(
-        id: eventId,
-        trigger: trigger,
-        message: 'App is disabled',
-      );
-      await _renewalRepository.saveEvent(event);
-      return event;
-    }
-
     // Check if the specific trigger type is enabled
     if (trigger == RenewalTrigger.speedBased && !settings.isSpeedBasedEnabled) {
       final event = RenewalEvent.info(
